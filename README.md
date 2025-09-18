@@ -118,7 +118,7 @@ DB_USER=root
 DB_PASS=your_password
 
 OAUTH_PRIVATE_KEY_PATH=oauth-private.key
-OAUTH_ENCRYPTION_KEY=your_encryption_key
+OAUTH_ENCRYPTION_KEY=lxZFUEsBCJ2Yb14IF2ygAHI5N4+ZAUXXaSeeJm6+twsUmIen
 
 APP_ENV=development
 LOG_LEVEL=INFO
