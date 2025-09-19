@@ -9,15 +9,34 @@ use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
 use League\OAuth2\Server\ResourceServer;
 use League\OAuth2\Server\Exception\OAuthServerException;
 
+/**
+ * Middleware for validating OAuth2 access tokens.
+ *
+ * - Ensures incoming requests contain a valid Bearer token.
+ * - Rejects unauthorized requests with a 401 JSON response.
+ * - Adds the authenticated user ID into request attributes for downstream handlers.
+ */
 class OAuth2Middleware implements MiddlewareInterface
 {
     private ResourceServer $resourceServer;
 
+    /**
+     * Constructor.
+     *
+     * @param ResourceServer $resourceServer OAuth2 Resource Server for token validation
+     */
     public function __construct(ResourceServer $resourceServer)
     {
         $this->resourceServer = $resourceServer;
     }
 
+    /**
+     * Process the request by validating its OAuth2 access token.
+     *
+     * @param Request $request The incoming request
+     * @param RequestHandler $handler The next request handler
+     * @return Response The processed response
+     */
     public function process(Request $request, RequestHandler $handler): Response
     {
         try {

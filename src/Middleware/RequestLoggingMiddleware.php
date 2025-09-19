@@ -8,19 +8,40 @@ use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Psr\Log\LoggerInterface;
 
+/**
+ * Middleware for logging incoming HTTP requests and their responses.
+ *
+ * This middleware logs details about:
+ *  - Incoming request (method, URI, headers, user-agent, client IP)
+ *  - Response details (status code, processing duration)
+ *
+ * Useful for debugging, monitoring, and performance analysis.
+ */
 class RequestLoggingMiddleware implements MiddlewareInterface
 {
     private LoggerInterface $logger;
 
+    /**
+     * Constructor.
+     *
+     * @param LoggerInterface $logger Logger instance used for writing logs
+     */
     public function __construct(LoggerInterface $logger)
     {
         $this->logger = $logger;
     }
 
+    /**
+     * Process the request and log request/response details.
+     *
+     * @param ServerRequestInterface $request The incoming request
+     * @param RequestHandlerInterface $handler The next middleware/handler
+     * @return ResponseInterface The response after processing
+     */
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $startTime = microtime(true);
-        
+
         // Log the incoming request
         $this->logger->info('Incoming request', [
             'method' => $request->getMethod(),
@@ -47,10 +68,23 @@ class RequestLoggingMiddleware implements MiddlewareInterface
         return $response;
     }
 
+    /**
+     * Extract client IP address from request headers or server params.
+     *
+     * Checks common proxy headers like:
+     * - X-Forwarded-For
+     * - X-Real-IP
+     * - Client-IP
+     *
+     * Falls back to REMOTE_ADDR if none are found.
+     *
+     * @param ServerRequestInterface $request
+     * @return string Client IP or "unknown"
+     */
     private function getClientIp(ServerRequestInterface $request): string
     {
         $serverParams = $request->getServerParams();
-        
+
         // Check for various headers that might contain the real IP
         $headers = [
             'HTTP_X_FORWARDED_FOR',
