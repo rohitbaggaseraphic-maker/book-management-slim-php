@@ -4,10 +4,21 @@ namespace App\Services;
 
 use App\Repositories\UserRepository;
 
+/**
+ * Class UserService
+ *
+ * Provides business logic for user management,
+ * including creation, credential verification, and retrieval.
+ */
 class UserService
 {
     private UserRepository $userRepository;
 
+    /**
+     * Constructor injection of UserRepository.
+     *
+     * @param UserRepository $userRepository
+     */
     public function __construct(UserRepository $userRepository)
     {
         $this->userRepository = $userRepository;

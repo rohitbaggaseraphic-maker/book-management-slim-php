@@ -4,10 +4,27 @@ namespace App\Repositories;
 
 use PDO;
 
+/**
+ * Class BorrowLogRepository
+ *
+ * Handles database interactions for the `borrowlog` table, including:
+ * - Inserting new borrow logs
+ * - Retrieving borrow logs by ID or book
+ * - Getting the latest borrow per book
+ * - Tracking borrow rank (first, second, etc.) per user-book pair
+ */
 class BorrowLogRepository
 {
+    /**
+     * @var PDO
+     */
     private PDO $pdo;
 
+    /**
+     * BorrowLogRepository constructor.
+     *
+     * @param PDO $pdo PDO database connection
+     */
     public function __construct(PDO $pdo)
     {
         $this->pdo = $pdo;

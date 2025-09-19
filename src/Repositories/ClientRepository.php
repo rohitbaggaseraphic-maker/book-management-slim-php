@@ -7,20 +7,31 @@ use League\OAuth2\Server\Entities\ClientEntityInterface;
 use App\Entities\ClientEntity;
 use PDO;
 
+/**
+ * Class ClientRepository
+ *
+ * Handles OAuth client retrieval and validation for authentication.
+ */
 class ClientRepository implements ClientRepositoryInterface
 {
     private PDO $pdo;
 
+    /**
+     * @param PDO $pdo PDO database connection
+     */
     public function __construct(PDO $pdo)
     {
         $this->pdo = $pdo;
     }
 
     /**
+     * Get a client entity by its identifier.
+     *
      * @param string $clientIdentifier
      * @return ClientEntityInterface|null
      */
-    public function getClientEntity($clientIdentifier): ?ClientEntityInterface {
+    public function getClientEntity($clientIdentifier): ?ClientEntityInterface
+    {
         $stmt = $this->pdo->prepare('SELECT * FROM oauth_clients WHERE client_id = :client_id');
         $stmt->execute([':client_id' => $clientIdentifier]);
         $client = $stmt->fetch();

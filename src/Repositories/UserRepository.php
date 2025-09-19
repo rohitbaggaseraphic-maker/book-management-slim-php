@@ -8,20 +8,31 @@ use League\OAuth2\Server\Repositories\UserRepositoryInterface;
 use App\Entities\UserEntity;
 use PDO;
 
+/**
+ * Class UserRepository
+ *
+ * Handles user lookup, persistence, and authentication logic.
+ * Implements the OAuth2 UserRepositoryInterface for the "password" grant.
+ */
 class UserRepository implements UserRepositoryInterface
 {
     private PDO $pdo;
 
+    /**
+     * Constructor
+     *
+     * @param PDO $pdo Database connection instance
+     */
     public function __construct(PDO $pdo)
     {
         $this->pdo = $pdo;
     }
 
     /**
-     * Find a user by username.
+     * Find a user by their username.
      *
      * @param string $username
-     * @return array|null Returns user data array or null if not found
+     * @return array|null Returns user record as associative array, or null if not found
      */
     public function findByUsername(string $username): ?array
     {
@@ -63,8 +74,16 @@ class UserRepository implements UserRepositoryInterface
     }
 
     /**
-     * OAuth2 UserRepositoryInterface implementation
-     * Get a user entity by username and password for OAuth2 password grant
+     * OAuth2 Password Grant Implementation
+     *
+     * Validates a user's credentials when they attempt to log in
+     * using the OAuth2 "password" grant type.
+     *
+     * @param string $username Username provided by client
+     * @param string $password Plain text password provided by client
+     * @param string $grantType The type of OAuth2 grant being used
+     * @param ClientEntityInterface $clientEntity The client making the request
+     * @return UserEntityInterface|null Returns a UserEntity if authentication succeeds, otherwise null
      */
     public function getUserEntityByUserCredentials(
         $username,
@@ -73,7 +92,7 @@ class UserRepository implements UserRepositoryInterface
         ClientEntityInterface $clientEntity
     ): ?UserEntityInterface {
         $user = $this->findByUsername($username);
-        
+
         if (!$user || !password_verify($password, $user['passwordHash'])) {
             return null;
         }

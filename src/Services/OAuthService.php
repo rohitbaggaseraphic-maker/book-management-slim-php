@@ -4,10 +4,21 @@ namespace App\Services;
 
 use App\Services\UserService;
 
+/**
+ * Class OAuthService
+ *
+ * Provides business logic for handling OAuth2-related operations,
+ * particularly user credential validation for the password grant type.
+ */
 class OAuthService
 {
     private UserService $userService;
 
+    /**
+     * Constructor injection of UserService.
+     *
+     * @param UserService $userService
+     */
     public function __construct(UserService $userService)
     {
         $this->userService = $userService;

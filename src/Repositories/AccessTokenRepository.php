@@ -8,15 +8,39 @@ use League\OAuth2\Server\Repositories\AccessTokenRepositoryInterface;
 use App\Entities\AccessTokenEntity;
 use PDO;
 
+/**
+ * Class AccessTokenRepository
+ *
+ * Implements the League OAuth2 Server's AccessTokenRepositoryInterface.
+ * Responsible for creating, persisting, revoking, and validating OAuth2 access tokens.
+ */
 class AccessTokenRepository implements AccessTokenRepositoryInterface
 {
+    /**
+     * @var PDO
+     */
     private PDO $pdo;
 
+    /**
+     * AccessTokenRepository constructor.
+     *
+     * @param PDO $pdo PDO connection instance for database interaction
+     */
     public function __construct(PDO $pdo)
     {
         $this->pdo = $pdo;
     }
 
+    /**
+     * Return a new AccessTokenEntity.
+     *
+     * Called by the OAuth2 server when issuing a new access token.
+     *
+     * @param ClientEntityInterface $clientEntity   The client requesting the token
+     * @param array                 $scopes         The scopes assigned to the token
+     * @param string|null           $userIdentifier The user identifier (if applicable)
+     * @return AccessTokenEntityInterface
+     */
     public function getNewToken(ClientEntityInterface $clientEntity, array $scopes, $userIdentifier = null): AccessTokenEntityInterface
     {
         $accessToken = new AccessTokenEntity();
@@ -29,6 +53,11 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
         return $accessToken;
     }
 
+    /**
+     * Persist a new access token in the database.
+     *
+     * @param AccessTokenEntityInterface $accessTokenEntity The access token entity to persist
+     */
     public function persistNewAccessToken(AccessTokenEntityInterface $accessTokenEntity): void
     {
         $stmt = $this->pdo->prepare('
@@ -48,12 +77,23 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
         ]);
     }
 
+    /**
+     * Mark an access token as revoked.
+     *
+     * @param string $tokenId The access token identifier
+     */
     public function revokeAccessToken($tokenId): void
     {
         $stmt = $this->pdo->prepare('UPDATE oauth_access_tokens SET revoked = 1 WHERE id = :id');
         $stmt->execute([':id' => $tokenId]);
     }
 
+    /**
+     * Check if an access token has been revoked.
+     *
+     * @param string $tokenId The access token identifier
+     * @return bool True if revoked or not found, false if valid
+     */
     public function isAccessTokenRevoked($tokenId): bool
     {
         $stmt = $this->pdo->prepare('SELECT revoked FROM oauth_access_tokens WHERE id = :id');

@@ -7,17 +7,55 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use App\Services\BookService;
 use App\Services\BorrowService;
 
+/**
+ * Class BookController
+ *
+ * Handles all book-related operations:
+ * - Adding new books
+ * - Listing books
+ * - Borrowing a book
+ * - Viewing borrow history of a book
+ */
 class BookController
 {
+    /**
+     * @var BookService
+     */
     private BookService $bookService;
+
+    /**
+     * @var BorrowService
+     */
     private BorrowService $borrowService;
 
+    /**
+     * BookController constructor.
+     *
+     * @param BookService   $bookService   Service for managing book data
+     * @param BorrowService $borrowService Service for managing borrow operations
+     */
     public function __construct(BookService $bookService, BorrowService $borrowService)
     {
         $this->bookService = $bookService;
         $this->borrowService = $borrowService;
     }
 
+    /**
+     * Add a new book to the system.
+     *
+     * Route: POST /books
+     *
+     * Expected request body (JSON):
+     * {
+     *   "bookTitle": "Book Name",
+     *   "bookAuthor": "Author Name",
+     *   "bookPublishYear": 2024
+     * }
+     *
+     * @param Request  $request  PSR-7 Request containing book details
+     * @param Response $response PSR-7 Response
+     * @return Response JSON response with created book details
+     */
     public function addBook(Request $request, Response $response): Response
     {
         $data = (array)$request->getParsedBody();
@@ -33,6 +71,15 @@ class BookController
         return $response->withStatus(201)->withHeader('Content-Type', 'application/json');
     }
 
+    /**
+     * Get the list of all books.
+     *
+     * Route: GET /books
+     *
+     * @param Request  $request  PSR-7 Request
+     * @param Response $response PSR-7 Response
+     * @return Response JSON response with all books
+     */
     public function listBooks(Request $request, Response $response): Response
     {
         $books = $this->bookService->getAllBooks();
@@ -41,6 +88,16 @@ class BookController
         return $response->withHeader('Content-Type', 'application/json');
     }
 
+    /**
+     * Borrow a book by its ID.
+     *
+     * Route: POST /books/{bookId}/borrow
+     *
+     * @param Request  $request  PSR-7 Request (expects authenticated userId in attributes)
+     * @param Response $response PSR-7 Response
+     * @param int      $bookId   ID of the book to borrow
+     * @return Response JSON response with borrow log or error
+     */
     public function borrowBook(Request $request, Response $response, int $bookId): Response
     {
         $userId = $request->getAttribute('userId');
@@ -66,6 +123,16 @@ class BookController
         }
     }
 
+    /**
+     * List all borrows for a given book.
+     *
+     * Route: GET /books/{bookId}/borrows
+     *
+     * @param Request  $request  PSR-7 Request
+     * @param Response $response PSR-7 Response
+     * @param int      $bookId   ID of the book
+     * @return Response JSON response with borrow history of the book
+     */
     public function listBorrows(Request $request, Response $response, int $bookId): Response
     {
         // Check if book exists
